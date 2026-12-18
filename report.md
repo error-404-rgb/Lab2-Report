@@ -46,14 +46,10 @@ header-includes:
 
 `phase_1` 反汇编：
 
-```asm
-call 3f76 <phase_1_sol>
-mov %rax,%rbx
-lea 0x1b8d(%rip),%rsi   # 43f8
-mov %rax,%rdi
-call strings_not_equal
-test %eax,%eax
-jne explode_bomb
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{3_phase1_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{3_phase1_asm.png}}}{}
+\end{center}
 ```
 
 理解：
@@ -69,11 +65,7 @@ jne explode_bomb
 6. `test %eax,%eax` 后 `jne explode_bomb`：返回值非 0 就爆炸。
 
 
-```{=latex}
-\begin{center}
-\IfFileExists{\detokenize{3_phase1_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{3_phase1_asm.png}}}{}
-\end{center}
-```
+
 
 GDB 查看 `0x43f8`：
 
@@ -145,15 +137,7 @@ je  ...
 
 代码：
 
-```c
-void phase_2_sol(int seed, int *numbers) {
-    int i;
-    numbers[0] = seed;
-    for (i = 1; i < 6; ++i) {
-        numbers[i] = numbers[i - 1] * 2;
-    }
-}
-```
+
 
 ```{=latex}
 \begin{center}
@@ -161,11 +145,17 @@ void phase_2_sol(int seed, int *numbers) {
 \end{center}
 ```
 
----
 
 ## Phase 3：switch 跳转表
 
 反汇编：
+
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{8_phase3_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{8_phase3_asm.png}}}{}
+\end{center}
+```
 
 ```asm
 and $7,%ebp
@@ -173,12 +163,6 @@ lea 0x26de(%rip),%rdx   # 5020
 movslq (%rdx,%rbp,4),%rcx
 add %rdx,%rcx
 jmp *%rcx
-```
-
-```{=latex}
-\begin{center}
-\IfFileExists{\detokenize{8_phase3_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{8_phase3_asm.png}}}{}
-\end{center}
 ```
 
 推导：
@@ -191,11 +175,6 @@ jmp *%rcx
 
 GDB 查看跳转表：
 
-```text
-(gdb) x/8wx 0x5020
-0x5020: 0xfffffd33 0xfffffd33 0xfffffd33 0xfffffd33
-0x5030: 0xfffffd2c 0xfffffd77 0xfffffd7e 0xfffffd85
-```
 
 ```{=latex}
 \begin{center}
@@ -257,23 +236,22 @@ int phase_3_sol(int seed) {
 \end{center}
 ```
 
----
 
 ## Phase 4：func4 递归
 
 反汇编：
 
-```asm
-mov $0x7,%edi
-lea 0x1cd36(%rbp,%rbp,1),%esi
-call func4
-cmp %ebx,%eax
-```
 
 ```{=latex}
 \begin{center}
 \IfFileExists{\detokenize{10_phase4_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{10_phase4_asm.png}}}{}
 \end{center}
+```
+```asm
+mov $0x7,%edi
+lea 0x1cd36(%rbp,%rbp,1),%esi
+call func4
+cmp %ebx,%eax
 ```
 
 推导：
@@ -314,6 +292,12 @@ call func4
 
 `func4` 的逻辑：
 
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{10b_phase4_func4.png}}{\includegraphics[width=0.8\textwidth]{\detokenize{10b_phase4_func4.png}}}{}
+\end{center}
+```
 ```asm
 test %edi,%edi
 jle return0
@@ -323,12 +307,6 @@ call func4   ; n-1
 ...
 call func4   ; n-2
 add %r14d,%eax
-```
-
-```{=latex}
-\begin{center}
-\IfFileExists{\detokenize{10b_phase4_func4.png}}{\includegraphics[width=0.8\textwidth]{\detokenize{10b_phase4_func4.png}}}{}
-\end{center}
 ```
 
 递推为：
@@ -363,12 +341,6 @@ func4(7,3) = 99
 
 代码：
 
-```c
-int phase_4_sol(int target) {
-    int b = ((0x1cd36 + 2 * target) % 3) + 2;
-    return 33 * b;
-}
-```
 
 ```{=latex}
 \begin{center}
@@ -381,6 +353,13 @@ int phase_4_sol(int target) {
 ## Phase 5：查表求和
 
 反汇编：
+
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{12_phase5_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{12_phase5_asm.png}}}{}
+\end{center}
+```
 
 ```asm
 call phase_5_sol
@@ -403,12 +382,6 @@ jne loop
 
 cmp $0x27,%ecx
 jne explode_bomb
-```
-
-```{=latex}
-\begin{center}
-\IfFileExists{\detokenize{12_phase5_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{12_phase5_asm.png}}}{}
-\end{center}
 ```
 
 推导：
@@ -469,16 +442,6 @@ char *phase_5_sol(void) {
     return "722mmm";
 }
 ```
-
-```{=latex}
-\begin{center}
-\IfFileExists{\detokenize{13_phase5_code.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{13_phase5_code.png}}}{}
-\end{center}
-```
-
-
----
-
 ## Phase 6：链表按值排序
 
 关键流程：
@@ -493,14 +456,6 @@ char *phase_5_sol(void) {
 
 GDB 查看节点：
 
-```text
-(gdb) x/12gx 0x7280
-0x7280 <node1>: 0x0000000100000320 0x0000000000007290
-0x7290 <node2>: 0x0000000200000094 0x00000000000072a0
-0x72a0 <node3>: 0x000000030000034d 0x00000000000072b0
-0x72b0 <node4>: 0x0000000400000390 0x00000000000072c0
-0x72c0 <node5>: 0x000000050000010b 0x0000000000007120
-```
 
 ```{=latex}
 \begin{center}
@@ -508,10 +463,6 @@ GDB 查看节点：
 \end{center}
 ```
 
-```text
-(gdb) x/2gx 0x7120
-0x7120 <node6>: 0x000000060000022a 0x0000000000000000
-```
 
 ```{=latex}
 \begin{center}
@@ -552,14 +503,6 @@ char *phase_6_sol(void) {
 }
 ```
 
-```{=latex}
-\begin{center}
-\IfFileExists{\detokenize{15_phase6_code.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{15_phase6_code.png}}}{}
-\end{center}
-```
-
----
-
 # 三、 中间遇到的问题
 
 ::: {.myredbox}
@@ -584,13 +527,7 @@ char *phase_6_sol(void) {
 原因是本地 `input.txt` 的 seed 实际是 7，`seed & 7 = 7`，查跳转表索引 7 分支最终得到 `-0x2d2`，低 16 位是 `0xfd2e`，不是 0。后来改为按 `seed & 7` 判断，索引 4、6 返回 0，其余返回 `0xfd2e`，才通过。
 :::
 
-::: {.mybluebox}
-**直接反汇编 `_bomb.o` 地址全是 0**
 
-未链接的目标文件中，`call`、`lea` 的地址还没重定位，所以反汇编出来是 0。后来用 `objdump -dr _bomb.o` 看重定位信息，再反汇编链接后的 `bomb`，才得到 `0x43f8`、`0x5020` 这些真实地址。
-:::
-
----
 
 # 四、 结果与总结
 
