@@ -20,10 +20,10 @@ jobs:
         run: |
           pandoc report.md -o Lab2-范佳艺.pdf \
             --pdf-engine=xelatex \
+            --listings \
             -V CJKmainfont="Noto Serif CJK SC" \
             -V mainfont="Noto Serif CJK SC" \
             -V monofont="Noto Sans Mono CJK SC" \
-            --highlight-style=tango \
             -V colorlinks=true \
             -V linkcolor=blue
 
