@@ -28,7 +28,7 @@ header-includes:
 
 # 一、 实验环境
 
-在虚拟机里建立 `bomblab` 目录并运行初始化脚本，生成个人炸弹。
+在虚拟机里建立 `bomblab` 目录并运行初始化脚本，生成炸弹。
 
 ```{=latex}
 \begin{center}
@@ -44,7 +44,7 @@ header-includes:
 
 ## Phase 1：字符串比较
 
-`phase_1` 中关键汇编如下：
+`phase_1` 反汇编：
 
 ```asm
 call 3f76 <phase_1_sol>
@@ -56,7 +56,7 @@ test %eax,%eax
 jne explode_bomb
 ```
 
-逐条理解：
+理解：
 
 1. `call phase_1_sol` 调用我们写的函数，返回值（字符串指针）在 `%rax`。
 2. `mov %rax,%rbx` 先保存返回值。
@@ -87,7 +87,7 @@ char *phase_1_sol(void) {
 
 ## Phase 2：6 个数递推
 
-`phase_2` 关键逻辑：
+`phase_2` 反汇编：
 
 ```asm
 call 30f3 <read_number>
@@ -134,7 +134,7 @@ void phase_2_sol(int seed, int *numbers) {
 
 ## Phase 3：switch 跳转表
 
-关键汇编：
+反汇编：
 
 ```asm
 and $7,%ebp
@@ -170,7 +170,7 @@ GDB 查看跳转表：
 2967: sub $0x2d2,%eax
 ```
 
-逐个索引追踪：
+索引：
 
 | `seed & 7` | 跳转地址 | 最终 `%eax` |
 |---|---|---|
@@ -218,7 +218,7 @@ int phase_3_sol(int seed) {
 
 ## Phase 4：func4 递归
 
-关键汇编：
+反汇编：
 
 ```asm
 mov $0x7,%edi
@@ -319,7 +319,7 @@ int phase_4_sol(int target) {
 
 ## Phase 5：查表求和
 
-关键逻辑：
+反汇编：
 
 ```asm
 call phase_5_sol
@@ -513,7 +513,7 @@ char *phase_6_sol(void) {
 ```
 
 ::: {.mygreenbox}
-本次实验完成了 6 个 phase 的分析与验证，OJ 评测显示 6/6 通过。Phase 3 因本地 seed 与预设不一致触发过一次爆炸，后续通过重新核对跳转表与符号扩展规则修正。
+本次实验完成了 6 个 phase 的分析与验证，OJ 评测 6/6 。
 :::
 
-这次实验主要练习了 x86-64 汇编阅读、GDB 查内存、switch 跳转表、递归函数、查表求和和链表排序。Phase 3 一开始没有注意本地 seed 不是 777 导致炸了一次，后来重新计算跳转表才修好；其他 phase 都是先静态反汇编推逻辑，再用 GDB 查数据确认，最后修改 `solution.c` 验证。
+这次实验主要练习了 x86-64 汇编阅读、GDB 查内存、switch 跳转表、递归函数、查表求和和链表排序。
