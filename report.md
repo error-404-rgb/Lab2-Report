@@ -13,12 +13,44 @@ header-includes:
   - \usepackage[most]{tcolorbox}
   - \usepackage{sectsty}
   - \allsectionsfont{\color{blue!55!black}}
-  - \definecolor{codebg}{HTML}{F5F9FF}
-  - \definecolor{codeframe}{HTML}{2B6CB0}
+  - \definecolor{codebg}{HTML}{F8FBFF}
+  - \definecolor{codeframe}{HTML}{2563EB}
+  - \definecolor{codekw}{HTML}{1D4ED8}
+  - \definecolor{codecmt}{HTML}{15803D}
+  - \definecolor{codestr}{HTML}{B45309}
+  - \definecolor{codeid}{HTML}{7C3AED}
   - \newtcolorbox{mybluebox}{enhanced, breakable, colback=cyan!4!white, colframe=cyan!50!black, boxrule=0.8pt, arc=3pt, left=6pt, right=6pt, top=6pt, bottom=6pt}
   - \newtcolorbox{myredbox}{enhanced, breakable, colback=red!4!white, colframe=red!60!black, boxrule=0.8pt, arc=3pt, left=6pt, right=6pt, top=6pt, bottom=6pt}
   - \newtcolorbox{mygreenbox}{enhanced, breakable, colback=green!4!white, colframe=green!45!black, boxrule=0.8pt, arc=3pt, left=6pt, right=6pt, top=6pt, bottom=6pt}
-  - \AtBeginDocument{\lstset{backgroundcolor=\color{codebg},frame=single,rulecolor=\color{codeframe},framerule=0.8pt,framesep=6pt,basicstyle=\ttfamily\small,breaklines=true,showstringspaces=false,columns=fullflexible,keepspaces=true,extendedchars=true}}
+  - \lstdefinelanguage{x86asm}{
+      morekeywords={call,mov,lea,test,jne,je,jmp,cmp,add,sub,push,pop,endbr64,imul,shr,sar,and,xor,ret,jle,ja,jg,inc,dec,notrack,data16,nop,movzbl,movzwl,movslq,read_number,read_six_numbers,explode_bomb,phase_6_sol},
+      sensitive=false,
+      morecomment=[l]{;},
+      morestring=[b]"
+    }
+  - \lstdefinelanguage{text}{morekeywords={}}
+  - \lstset{
+      backgroundcolor=\color{codebg},
+      frame=single,
+      rulecolor=\color{codeframe},
+      framerule=1.2pt,
+      framesep=8pt,
+      framextopmargin=6pt,
+      framexbottommargin=6pt,
+      framexleftmargin=6pt,
+      framexrightmargin=6pt,
+      basicstyle=\ttfamily\small\color{black!85},
+      keywordstyle=\color{codekw}\bfseries,
+      commentstyle=\color{codecmt}\itshape,
+      stringstyle=\color{codestr},
+      identifierstyle=\color{codeid},
+      showstringspaces=false,
+      breaklines=true,
+      columns=fullflexible,
+      keepspaces=true,
+      extendedchars=true,
+      tabsize=2
+    }
   - \usepackage{hyperref}
   - \hypersetup{colorlinks=true, linkcolor=blue!70!black, urlcolor=blue, filecolor=magenta}
 ---
@@ -46,7 +78,7 @@ header-includes:
 
 `phase_1` 反汇编：
 
-```asm
+```x86asm
 call 3f76 <phase_1_sol>
 mov %rax,%rbx
 lea 0x1b8d(%rip),%rsi   # 43f8
@@ -68,11 +100,23 @@ jne explode_bomb
 5. `call strings_not_equal` 比较两个字符串：相等返回 0，不等返回非 0。
 6. `test %eax,%eax` 后 `jne explode_bomb`：返回值非 0 就爆炸。
 
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{3_phase1_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{3_phase1_asm.png}}}{\textit{(3\_phase1\_asm.png 未找到)}}
+\end{center}
+```
+
 GDB 查看 `0x43f8`：
 
 ```text
 (gdb) x/s 0x43f8
 0x43f8: "When a problem comes along, you must zip it!"
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{4_phase1_str.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{4_phase1_str.png}}}{\textit{(4\_phase1\_str.png 未找到)}}
+\end{center}
 ```
 
 因此 `phase_1_sol` 返回这个字符串：
@@ -83,13 +127,25 @@ char *phase_1_sol(void) {
 }
 ```
 
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{5_phase1_code.png}}{\includegraphics[width=0.7\textwidth]{\detokenize{5_phase1_code.png}}}{\textit{(5\_phase1\_code.png 未找到)}}
+\end{center}
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{phase1_pass.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{phase1_pass.png}}}{\textit{(phase1\_pass.png 未找到)}}
+\end{center}
+```
+
 ---
 
 ## Phase 2：6 个数递推
 
 `phase_2` 反汇编：
 
-```asm
+```x86asm
 call 30f3 <read_number>
 mov %eax,%ebx          # seed
 lea (%rsp),%rsi        # numbers 数组首地址
@@ -102,6 +158,12 @@ mov (%rbx),%eax
 add %eax,%eax          # eax = 2 * numbers[i]
 cmp %eax,0x4(%rbx)
 je  ...
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{6_phase2_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{6_phase2_asm.png}}}{\textit{(6\_phase2\_asm.png 未找到)}}
+\end{center}
 ```
 
 推导：
@@ -130,18 +192,36 @@ void phase_2_sol(int seed, int *numbers) {
 }
 ```
 
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{7_phase2_code.png}}{\includegraphics[width=0.8\textwidth]{\detokenize{7_phase2_code.png}}}{\textit{(7\_phase2\_code.png 未找到)}}
+\end{center}
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{phase2_pass.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{phase2_pass.png}}}{\textit{(phase2\_pass.png 未找到)}}
+\end{center}
+```
+
 ---
 
 ## Phase 3：switch 跳转表
 
 反汇编：
 
-```asm
+```x86asm
 and $7,%ebp
 lea 0x26de(%rip),%rdx   # 5020
 movslq (%rdx,%rbp,4),%rcx
 add %rdx,%rcx
 jmp *%rcx
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{8_phase3_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{8_phase3_asm.png}}}{\textit{(8\_phase3\_asm.png 未找到)}}
+\end{center}
 ```
 
 推导：
@@ -160,9 +240,15 @@ GDB 查看跳转表：
 0x5030: 0xfffffd2c 0xfffffd77 0xfffffd7e 0xfffffd85
 ```
 
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{8b_phase3_table.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{8b_phase3_table.png}}}{\textit{(8b\_phase3\_table.png 未找到)}}
+\end{center}
+```
+
 各个分支最终只对 `%eax` 做 `add/sub $0x2d2`：
 
-```asm
+```x86asm
 2953: mov $0xfffffd2e,%eax   # -0x2d2
 2958: add $0x2d2,%eax
 295d: sub $0x2d2,%eax
@@ -182,7 +268,7 @@ GDB 查看跳转表：
 
 之后：
 
-```asm
+```x86asm
 296c: movzwl %ax,%eax
 296f: cmp %ebx,%eax
 ```
@@ -214,17 +300,29 @@ int phase_3_sol(int seed) {
 \end{center}
 ```
 
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{phase3_pass.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{phase3_pass.png}}}{\textit{(phase3\_pass.png 未找到)}}
+\end{center}
+```
+
 ---
 
 ## Phase 4：func4 递归
 
 反汇编：
 
-```asm
+```x86asm
 mov $0x7,%edi
 lea 0x1cd36(%rbp,%rbp,1),%esi
 call func4
 cmp %ebx,%eax
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{10_phase4_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{10_phase4_asm.png}}}{\textit{(10\_phase4\_asm.png 未找到)}}
+\end{center}
 ```
 
 推导：
@@ -239,7 +337,7 @@ esi = 0x1cd36 + 2 * target;
 
 4. 反汇编用魔数乘法实现除以 3：
 
-```asm
+```x86asm
 29d1: imul $0x55555556,%rax,%rax
 29d8: shr  $0x20,%rax
 29dc: mov  %esi,%edx
@@ -258,14 +356,14 @@ b = (esi % 3) + 2;
 
 5. 调用 `func4(7, b)`：
 
-```asm
+```x86asm
 mov $0x7,%edi
 call func4
 ```
 
 `func4` 的逻辑：
 
-```asm
+```x86asm
 test %edi,%edi
 jle return0
 cmp $1,%edi
@@ -274,6 +372,12 @@ call func4   ; n-1
 ...
 call func4   ; n-2
 add %r14d,%eax
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{10b_phase4_func4.png}}{\includegraphics[width=0.8\textwidth]{\detokenize{10b_phase4_func4.png}}}{\textit{(10b\_phase4\_func4.png 未找到)}}
+\end{center}
 ```
 
 递推为：
@@ -315,13 +419,25 @@ int phase_4_sol(int target) {
 }
 ```
 
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{11_phase4_code.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{11_phase4_code.png}}}{\textit{(11\_phase4\_code.png 未找到)}}
+\end{center}
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{phase4_pass.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{phase4_pass.png}}}{\textit{(phase4\_pass.png 未找到)}}
+\end{center}
+```
+
 ---
 
 ## Phase 5：查表求和
 
 反汇编：
 
-```asm
+```x86asm
 call phase_5_sol
 mov %rax,%rbx
 call strlen
@@ -344,6 +460,12 @@ cmp $0x27,%ecx
 jne explode_bomb
 ```
 
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{12_phase5_asm.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{12_phase5_asm.png}}}{\textit{(12\_phase5\_asm.png 未找到)}}
+\end{center}
+```
+
 推导：
 
 - `strlen` 必须等于 6，即返回字符串长度必须为 6。
@@ -362,6 +484,12 @@ GDB 查看数组：
 0x5050 <array.0+16>: 12 16  9  3
 0x5060 <array.0+32>:  4  7 14  5
 0x5070 <array.0+48>: 11  8 15 13
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{12b_phase5_array.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{12b_phase5_array.png}}}{\textit{(12b\_phase5\_array.png 未找到)}}
+\end{center}
 ```
 
 整理：
@@ -397,6 +525,18 @@ char *phase_5_sol(void) {
 }
 ```
 
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{13_phase5_code.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{13_phase5_code.png}}}{\textit{(13\_phase5\_code.png 未找到)}}
+\end{center}
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{phase5_pass.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{phase5_pass.png}}}{\textit{(phase5\_pass.png 未找到)}}
+\end{center}
+```
+
 ---
 
 ## Phase 6：链表按值排序
@@ -408,12 +548,55 @@ char *phase_5_sol(void) {
 - 根据这 6 个数从 `node1`~`node6` 中取节点，重新连接 `next` 指针。
 - 最后检查相邻节点值：
 
-```asm
+```x86asm
 cmp %eax,(%rbx)
 jle ...
 ```
 
 即要求节点值升序。
+
+### Phase 6 关键反汇编节选
+
+```x86asm
+call phase_6_sol
+mov %rax,(%rsp)
+lea 0x10(%rsp),%r15
+mov %r15,%rdi
+call read_six_numbers
+
+# 检查每个输入数字是否在 1..6
+mov (%r15),%eax
+sub $0x1,%eax
+cmp $0x5,%eax
+ja explode_bomb
+
+# 去重检查，如重复也跳 explode_bomb
+...
+# 按输入编号取对应节点并连接 next
+mov (%rsp,%r13,4),%eax
+...
+# 检查相邻节点值是否升序
+cmp %eax,(%rbx)
+jle ...
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{14a_phase6_asm1.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{14a_phase6_asm1.png}}}{\textit{(14a\_phase6\_asm1.png 未找到)}}
+\end{center}
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{14b_phase6_asm2.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{14b_phase6_asm2.png}}}{\textit{(14b\_phase6\_asm2.png 未找到)}}
+\end{center}
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{14c_phase6_asm3.png}}{\includegraphics[width=0.85\textwidth]{\detokenize{14c_phase6_asm3.png}}}{\textit{(14c\_phase6\_asm3.png 未找到)}}
+\end{center}
+```
 
 GDB 查看节点：
 
@@ -426,9 +609,21 @@ GDB 查看节点：
 0x72c0 <node5>: 0x000000050000010b 0x0000000000007120
 ```
 
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{14d_phase6_node1to5.png}}{\includegraphics[width=0.75\textwidth]{\detokenize{14d_phase6_node1to5.png}}}{\textit{(14d\_phase6\_node1to5.png 未找到)}}
+\end{center}
+```
+
 ```text
 (gdb) x/2gx 0x7120
 0x7120 <node6>: 0x000000060000022a 0x0000000000000000
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{14e_phase6_node6.png}}{\includegraphics[width=0.7\textwidth]{\detokenize{14e_phase6_node6.png}}}{\textit{(14e\_phase6\_node6.png 未找到)}}
+\end{center}
 ```
 
 节点前 8 字节中，高 32 位是编号，低 32 位是值；后 8 字节是 `next` 指针。
@@ -462,6 +657,12 @@ node2(148) → node5(267) → node6(554) → node1(800) → node3(845) → node4
 char *phase_6_sol(void) {
     return "2 5 6 1 3 4";
 }
+```
+
+```{=latex}
+\begin{center}
+\IfFileExists{\detokenize{15_phase6_code.png}}{\includegraphics[width=0.7\textwidth]{\detokenize{15_phase6_code.png}}}{\textit{(15\_phase6\_code.png 未找到)}}
+\end{center}
 ```
 
 ---
